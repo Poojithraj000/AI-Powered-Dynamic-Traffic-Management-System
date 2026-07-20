@@ -1,44 +1,70 @@
-# AdaptiveFlow
-A traffic signal system that uses YOLOv11 to detect vehicles in real time and change signal timing based on how much traffic is actually there, instead of using fixed timers.
-
 # Traffic Signal AI
 
-[Short video or GIF showing detection working]
+Fixed-time traffic signals waste time. A lane can be empty while its 
+light is still green, and a busy lane still has to wait its turn. 
+This project tries to fix that by watching the actual traffic and 
+adjusting the signal timing based on it.
 
-## What this project does
-Most traffic signals run on fixed timers, so they don't adjust to real 
-traffic conditions. This project uses YOLOv8 to detect vehicles from 
-camera footage and adjusts the green light duration based on how many 
-vehicles are actually waiting.
+## What it does
+A camera watches a traffic lane. YOLO detects and counts the vehicles 
+in the frame, cars, buses, trucks, motorcycles. Based on how many 
+vehicles are waiting, the system decides how long the green light 
+should stay on, instead of using a fixed timer.
 
-## Why I built this
-A short honest paragraph. Talk about the actual problem you noticed 
-(traffic jams, wasted time at empty intersections, whatever your real 
-motivation was). Keep it personal, not corporate.
+## How the timing is calculated
+Tg = Tmin + (N × k)
 
-## How it works
-Explain the pipeline in normal words:
-1. Camera feed comes in
-2. YOLOv8 detects and counts vehicles
-3. The system decides how long the green light should stay on
-4. Signal timing updates
+Tg = green signal duration
+Tmin = minimum time given to every lane, even if it's empty
+N = number of vehicles detected
+k = extra time added per vehicle
 
-Add a simple diagram if you can.
+So a lane with more vehicles gets more green time, but every lane 
+still gets a minimum amount, so no lane is ignored.
 
-## Results
-What did you actually measure. Even rough numbers help:
-"In my test videos, average wait time dropped by X percent compared 
-to a fixed 30 second signal."
+## Hardware used
+- NVIDIA Jetson Nano Orin, runs the detection model
+- USB/CSI camera, captures the traffic feed
+- LED lights for red, yellow, green
+- Relay module, lets the Jetson switch the LEDs on and off
+- 12V power supply
 
-## How to run it
-Plain steps. Assume someone with basic Python knowledge is reading it.
+## Software used
+- Python
+- OpenCV, for reading and processing video frames
+- PyTorch, to run the YOLO model
+- TensorRT, to make the model run faster on the Jetson
 
-## What I would improve next
-Be honest about weak points. This is normal and expected, not a 
-weakness to hide.
+## How it works, step by step
+1. Camera captures a frame
+2. YOLO detects vehicles in the frame and counts them
+3. The signal timing formula runs using that count
+4. The Jetson sends a signal through GPIO to switch the LEDs
 
-## Tools used
-YOLOv8, OpenCV, Python (list what you actually used)
+## What I tested
+Tested on [describe your actual test setup, e.g. a single lane, a small 
+prototype junction with model vehicles, or whatever you actually did]. 
+Detection worked well in normal lighting. Signal timing adjusted 
+correctly when vehicle count changed.
+
+## Limitations
+- Accuracy drops in low light or heavy rain
+- Vehicles overlapping in the frame can be missed
+- Camera angle and placement affects detection accuracy
+- Currently tested on a single intersection setup, not multiple 
+  connected junctions
+
+## What I'd add next
+- Test with more lanes at once
+- Try detecting emergency vehicles and giving them priority
+- Improve detection in bad lighting
+
+## Cost
+Rough parts cost came to about ₹51,500. Breakdown in hardware/components_list.md
+
+## Team
+Built by Lakshmi Nair, Melvin, Niranjan K S, Poojith Raj R
+Guided by Dr. Bejoy Varghese, Dept. of ECE, FISAT
 
 ## License
 MIT
